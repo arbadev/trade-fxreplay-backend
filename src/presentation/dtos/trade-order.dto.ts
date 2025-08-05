@@ -6,6 +6,7 @@ import {
   IsNumber,
   IsDateString,
   IsArray,
+  IsNotEmpty,
   Min,
   Max,
   IsIn,
@@ -17,6 +18,86 @@ import {
   OrderStatus,
   TradeOrder,
 } from '../../domain/entities/trade-order.entity';
+
+export class CreateTradeOrderRequestDto {
+  @ApiProperty({
+    description: 'Currency pair symbol',
+    example: 'BTCUSD',
+    enum: ['BTCUSD', 'EURUSD', 'ETHUSD'],
+  })
+  @IsString()
+  @IsNotEmpty()
+  symbol: string;
+
+  @ApiProperty({
+    enum: OrderType,
+    description: 'Type of the order',
+    example: OrderType.LIMIT,
+  })
+  @IsEnum(OrderType)
+  type: OrderType;
+
+  @ApiProperty({
+    enum: OrderSide,
+    description: 'Buy or sell side',
+    example: OrderSide.BUY,
+  })
+  @IsEnum(OrderSide)
+  side: OrderSide;
+
+  @ApiProperty({
+    description: 'Order quantity',
+    minimum: 0.01,
+    example: 1.0,
+  })
+  @IsNumber()
+  @Min(0.01)
+  quantity: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Order price for limit/stop orders. Required for LIMIT, STOP, and STOP_LIMIT orders.',
+    example: 100000,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  price?: number;
+
+  @ApiPropertyOptional({
+    description: 'Stop loss price',
+    example: 99000,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  stopLoss?: number;
+
+  @ApiPropertyOptional({
+    description: 'Take profit price',
+    example: 101000,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  takeProfit?: number;
+
+  @ApiProperty({
+    description: 'Associated account ID',
+    example: 'acc-123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsNotEmpty()
+  accountId: string;
+
+  @ApiProperty({
+    description: 'Order owner user ID',
+    example: 'usr-123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsNotEmpty()
+  userId: string;
+}
 
 export class TradeOrderResponseDto {
   @ApiProperty({ description: 'Unique identifier of the trade order' })

@@ -30,20 +30,25 @@ This project follows **Clean Architecture** principles with a layered structure:
 src/
 ├── domain/
 │   ├── entities/
-│   │   └── trade-order.entity.ts
+│   │   └── trade-order.entity.ts           # Business entity with validation and methods
 │   └── repositories/
-│       └── trade-order.repository.interface.ts
+│       └── trade-order.repository.interface.ts  # Repository contract
 ├── application/
 │   └── use-cases/
-│       └── get-all-trade-orders.use-case.ts
+│       └── get-all-trade-orders.use-case.ts     # Business logic following SRP
 ├── infrastructure/
 │   └── repositories/
-│       └── json-trade-order.repository.ts
-└── presentation/
-    ├── controllers/
-    │   └── trade-orders.controller.ts
-    └── dtos/
-        └── trade-order.dto.ts
+│       └── json-trade-order.repository.ts       # JSON-based data persistence
+├── presentation/
+│   ├── controllers/
+│   │   └── trade-orders.controller.ts            # HTTP endpoints
+│   └── dtos/
+│       └── trade-order.dto.ts                    # Request/response validation
+├── app.controller.ts                             # Default NestJS controller
+├── app.module.ts                                 # Main application module
+├── app.service.ts                                # Default NestJS service
+├── main.ts                                       # Application bootstrap
+└── trade-order.module.ts                        # Trade order feature module
 ```
 
 ### Core Layers
@@ -84,10 +89,21 @@ export class SpecificActionUseCase {
 **Avoid** large, multi-purpose use cases like `UserManagementUseCase` that handle multiple operations.
 
 ### Key Features
+- **Trade Order Management** - Complete CRUD operations for forex trade orders
+- **Order Types Support** - Market, limit, stop, and stop-limit orders
+- **Order Status Tracking** - Real-time status updates (pending, filled, cancelled, etc.)
+- **Profit/Loss Calculations** - Automatic P&L calculation with commission and swap fees
 - **Swagger Documentation** - Available at `/api` endpoint when running
 - **Global Validation** - Uses `class-validator` and `class-transformer` with whitelist validation
 - **CORS Enabled** - Cross-origin requests allowed
 - **Bearer Auth Support** - Configured in Swagger setup
+
+### Domain Features
+- **TradeOrder Entity** - Rich domain model with business validation and methods
+- **Order Type Enums** - MARKET, LIMIT, STOP, STOP_LIMIT
+- **Order Side Enums** - BUY, SELL  
+- **Order Status Enums** - PENDING, FILLED, PARTIALLY_FILLED, CANCELLED, REJECTED, EXPIRED
+- **Business Methods** - isActive(), isClosed(), calculateProfit(), fill(), updateStatus()
 
 ### Configuration
 - TypeScript with ES2023 target and nodenext module resolution
@@ -98,6 +114,17 @@ export class SpecificActionUseCase {
 ### Application Entry
 The application bootstraps in `src/main.ts` with:
 - Global validation pipes configured
-- Swagger documentation setup
-- CORS enabled
+- Swagger documentation setup at `/api` endpoint
+- CORS enabled for all origins
 - Default port 3000 (configurable via PORT env var)
+- Whitelist validation enabled to strip unknown properties
+
+### API Endpoints
+Current implementation includes:
+- `GET /trade-orders` - Retrieve all trade orders (via GetAllTradeOrdersUseCase)
+- Swagger documentation available at `http://localhost:3000/api`
+
+### Data Persistence
+- **JsonTradeOrderRepository** - File-based JSON storage implementation
+- Repository pattern with interface abstraction for future database implementations
+- Follows dependency inversion principle

@@ -1,6 +1,8 @@
 import {
   Controller,
   Get,
+  Post,
+  Body,
   Query,
   HttpStatus,
   HttpException,
@@ -15,7 +17,9 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { GetAllTradeOrdersUseCase } from '../../application/use-cases/get-all-trade-orders.use-case';
+import { CreateTradeOrderUseCase } from '../../application/use-cases/create-trade-order.use-case';
 import {
+  CreateTradeOrderRequestDto,
   GetTradeOrdersQueryDto,
   PaginatedTradeOrdersResponseDto,
   TradeOrderResponseDto,
@@ -30,7 +34,124 @@ export class TradeOrdersController {
 
   constructor(
     private readonly getAllTradeOrdersUseCase: GetAllTradeOrdersUseCase,
+    private readonly createTradeOrderUseCase: CreateTradeOrderUseCase,
   ) {}
+
+  @Post()
+  @ApiOperation({
+    summary: 'Create new trade order',
+    description: 'Create a new trade order with market price validation',
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Trade order created successfully',
+    type: TradeOrderResponseDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid order parameters or price validation failed',
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'Unsupported symbol or market price conflicts',
+  })
+  @ApiResponse({
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    description: 'Internal server error',
+  })
+  async createTradeOrder(
+    @Body() createOrderDto: CreateTradeOrderRequestDto,
+  ): Promise<TradeOrderResponseDto> {
+    this.logger.log('POST /trade-orders called', {
+      symbol: createOrderDto.symbol,
+      type: createOrderDto.type,
+      side: createOrderDto.side,
+      quantity: createOrderDto.quantity,
+      timestamp: new Date().toISOString(),
+    });
+
+    try {
+      const result = await this.createTradeOrderUseCase.execute({
+        symbol: createOrderDto.symbol,
+        type: createOrderDto.type,
+        side: createOrderDto.side,
+        quantity: createOrderDto.quantity,
+        price: createOrderDto.price,
+        stopLoss: createOrderDto.stopLoss,
+        takeProfit: createOrderDto.takeProfit,
+        accountId: createOrderDto.accountId,
+        userId: createOrderDto.userId,
+      });
+
+      const response = TradeOrderResponseDto.fromEntity(result.order);
+
+      this.logger.log('Successfully created trade order', {
+        orderId: response.id,
+        symbol: response.symbol,
+        type: response.type,
+        side: response.side,
+      });
+
+      return response;
+    } catch (error) {
+      this.logger.error('Failed to create trade order', {
+        error: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        request: createOrderDto,
+      });
+
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+
+      // Handle validation errors
+      if (
+        errorMessage.includes('Invalid') ||
+        errorMessage.includes('must be') ||
+        errorMessage.includes('required') ||
+        errorMessage.includes('greater than') ||
+        errorMessage.includes('below') ||
+        errorMessage.includes('above')
+      ) {
+        throw new HttpException(
+          {
+            status: HttpStatus.BAD_REQUEST,
+            error: 'Bad Request',
+            message: errorMessage,
+            timestamp: new Date().toISOString(),
+          },
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      // Handle symbol not supported
+      if (
+        errorMessage.includes('not supported') ||
+        errorMessage.includes('not found')
+      ) {
+        throw new HttpException(
+          {
+            status: HttpStatus.CONFLICT,
+            error: 'Conflict',
+            message: errorMessage,
+            timestamp: new Date().toISOString(),
+          },
+          HttpStatus.CONFLICT,
+        );
+      }
+
+      // Default to internal server error
+      throw new HttpException(
+        {
+          status: HttpStatus.INTERNAL_SERVER_ERROR,
+          error: 'Internal Server Error',
+          message:
+            'An unexpected error occurred while creating the trade order',
+          timestamp: new Date().toISOString(),
+        },
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
 
   @Get()
   @ApiOperation({

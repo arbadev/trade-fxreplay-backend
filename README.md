@@ -1,98 +1,151 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Trade FXReplay Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+A NestJS-based backend API for managing trade orders in a forex trading replay system. Built with Clean Architecture principles and modern TypeScript practices.
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+This application provides a comprehensive API for managing trade orders with support for various order types (market, limit, stop, stop-limit), order tracking, and profit/loss calculations. The system is designed to simulate and replay forex trading scenarios.
 
-## Project setup
+## Features
+
+- **Trade Order Management**: Create, retrieve, and manage forex trade orders
+- **Order Types**: Support for market, limit, stop, and stop-limit orders
+- **Order Status Tracking**: Real-time status updates (pending, filled, cancelled, etc.)
+- **Profit/Loss Calculations**: Automatic P&L calculation with commission and swap fees
+- **Clean Architecture**: Separation of concerns with domain, application, infrastructure, and presentation layers
+- **API Documentation**: Comprehensive Swagger/OpenAPI documentation
+- **Validation**: Global request validation with class-validator
+
+## Architecture
+
+This project follows **Clean Architecture** principles:
+
+- **Domain Layer**: Business entities and repository interfaces
+- **Application Layer**: Use cases implementing business logic
+- **Infrastructure Layer**: Data persistence and external service implementations
+- **Presentation Layer**: HTTP controllers and DTOs
+
+## Installation
 
 ```bash
+# Install dependencies using npm (package.json uses npm scripts)
 $ npm install
 ```
 
-## Compile and run the project
+## Running the Application
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
+# Development mode with hot reload
 $ npm run start:dev
 
-# production mode
+# Debug mode
+$ npm run start:debug
+
+# Production mode
 $ npm run start:prod
+
+# Build the application
+$ npm run build
 ```
 
-## Run tests
+## Testing
 
 ```bash
-# unit tests
+# Unit tests
 $ npm run test
 
-# e2e tests
+# Watch mode for testing
+$ npm run test:watch
+
+# Test coverage
+$ npm run test:cov
+
+# End-to-end tests
 $ npm run test:e2e
 
-# test coverage
-$ npm run test:cov
+# Debug tests
+$ npm run test:debug
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Code Quality
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Lint code with auto-fix
+$ npm run lint
+
+# Format code with Prettier
+$ npm run format
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## API Documentation
 
-## Resources
+Once the application is running, you can access the Swagger API documentation at:
 
-Check out a few resources that may come in handy when working with NestJS:
+```
+http://localhost:3000/api
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+The API documentation provides detailed information about all available endpoints, request/response schemas, and example requests.
 
-## Support
+## Project Structure
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```
+src/
+├── domain/
+│   ├── entities/
+│   │   └── trade-order.entity.ts      # Trade order business entity
+│   └── repositories/
+│       └── trade-order.repository.interface.ts  # Repository contract
+├── application/
+│   └── use-cases/
+│       └── get-all-trade-orders.use-case.ts     # Business logic
+├── infrastructure/
+│   └── repositories/
+│       └── json-trade-order.repository.ts       # Data persistence
+└── presentation/
+    ├── controllers/
+    │   └── trade-orders.controller.ts            # HTTP endpoints
+    └── dtos/
+        └── trade-order.dto.ts                    # Data transfer objects
+```
 
-## Stay in touch
+## Environment Configuration
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+The application uses the following default configuration:
+
+- **Port**: 3000 (configurable via `PORT` environment variable)
+- **CORS**: Enabled for all origins
+- **Global Validation**: Enabled with whitelist validation
+
+## Trade Order Features
+
+### Order Types
+- **Market**: Execute immediately at current market price
+- **Limit**: Execute when price reaches specified level
+- **Stop**: Execute when price moves against position
+- **Stop Limit**: Combination of stop and limit orders
+
+### Order Status
+- **Pending**: Order placed but not executed
+- **Filled**: Order completely executed
+- **Partially Filled**: Order partially executed
+- **Cancelled**: Order cancelled by user
+- **Rejected**: Order rejected by system
+- **Expired**: Order expired due to time limits
+
+### Calculations
+- Automatic profit/loss calculation
+- Commission and swap fee tracking
+- Real-time order status updates
+
+## Contributing
+
+1. Follow the Clean Architecture principles
+2. Ensure all use cases follow Single Responsibility Principle
+3. Add appropriate validation to DTOs
+4. Include unit tests for new features
+5. Update API documentation
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+This project is licensed under the UNLICENSED license.
